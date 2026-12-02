@@ -79,7 +79,7 @@ For explicit integration scheme, there is no strategy other than reducing the ti
 The current design of implicit integration scheme is based on this finding to enable the use of Newton-Raphson solver at the level of the simulation to compute dynamics. But to present it let's first dive into what it takes to use a Newton-Raphson solver : we need to express the time step as a root-finding problem. 
 
 > **Note :**\
-> Currently, SOFA doesn't propose any Newton-Raphson algorithm able to solve for non-linear mechanics. It is an ongoing work that'll be released soon. But the refactoring of the ODE solver has been made in order to enable such new solver to be implemented. It is thus important to explain the design choices in light of future development. 
+> The documentation of the SOFA component implementing a Newton-Raphson algorithm can be found here : [Newton-Raphson](../../../components/animationloop/newtonraphson/)
 
 ### 1) From the equations of dynamics to root finding problem
 
