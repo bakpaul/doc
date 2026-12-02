@@ -11,7 +11,7 @@ The Newmark-$\beta$ integration scheme is a parametrized integration scheme. It 
 3. With $\zeta =(1/6,0.5)$ it behaves like a linear accelerations scheme
 4. If $2 \beta \geq \gamma \geq 1/2$, then the Newmark-$\beta$ method is stable regardless of the size of the time-step
 
-It inherits from AccelerationBAsedIntegrationScheme as only the acceleration integration is implicit. Its equations are the following : 
+It inherits from AccelerationBasedIntegrationScheme as only the acceleration integration is implicit. Its equations are the following : 
 
 $$
 \begin{aligned}
@@ -23,7 +23,7 @@ $$
 
 #### API specialization
 
-As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specialization consist in implementing 5 methods that requires the knowledge of four terms/expressions. For Newmark-$\beta$ they are the following : 
+As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specialization consists in implementing 5 methods that require the knowledge of the following terms/expressions. For Newmark-$\beta$ they are the following : 
 $$
 \frac{\mathrm{d} g_{\boldsymbol{x}}^{(t,h)}}{\mathrm{d} \boldsymbol{v}} = 0 
 \qquad \qquad \qquad 

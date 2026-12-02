@@ -3,11 +3,11 @@ EulerImplicitIntegrationScheme
 
 This component belongs to the category of [integration schemes](../../../../simulation-principles/system-resolution/integration-scheme/). This scheme builds the system following an implicit scheme: forces are considered based on the state information at the next time step $x(t+dt)$, unknown at the current time step.
 
-This is the most broadly used integration scheme thank's to its unconditional stability (for linear problems) and simplicity.  
+This is the most broadly used integration scheme thanks to its unconditional stability (for linear problems) and simplicity.  
 
 It is recommended to read the theoretical part of the [integration schemes](../../../../simulation-principles/system-resolution/integration-scheme/) page to understand the following. 
 
-The EulerImplicitIntegrationScheme inherits from VelocityBaseIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
+The EulerImplicitIntegrationScheme inherits from VelocityBasedIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
 
 $$
 \begin{aligned}
@@ -19,7 +19,7 @@ $$
 
 #### API specialization
 
-As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specilization consist in implementing 4 methods that requires the knowledge of four terms/expressions. for Euler implicit they are the following : 
+As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specialization consists in implementing 4 methods that require the knowledge of four terms/expressions. For Euler implicit they are the following : 
 $$
 \begin{aligned}
 &\tilde{g}_{\boldsymbol{x}}^{(t,h)} \equiv g_{\boldsymbol{x}}^{(t,h)} \\

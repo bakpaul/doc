@@ -119,10 +119,10 @@ List of state vectors (MultiVec)
 Symbolic ids
 ------------
 
-The MultiVec entries are not directly accessible by the solvers. The MultiVec are represented by identificators. The operations on the vectors are implemented using visitors which contain the identificators of the relevant vectors. The MultiVec identificators (MultiVecId) have different types, depending on the data they contain
+The MultiVec entries are not directly accessible by the solvers. The MultiVec are represented by identifiers. The operations on the vectors are implemented using visitors which contain the identifiers of the relevant vectors. The MultiVec identifiers (MultiVecId) have different types, depending on the data they contain
 (positions or their derivatives) and the access mode.
 
-The use of symbolic identificators (MultiVecId) prevent other components (like solvers) from handling state vectors directly and allow to easily work with abstract MultiVec by using their ids. These symbolic ids are widely used by specialized visitors, like the ones used in [IntegrationScheme](./../system-resolution/integration-scheme/).
+The use of symbolic identifiers (MultiVecId) prevents other components (like solvers) from handling state vectors directly and allow to easily work with abstract MultiVec by using their ids. These symbolic ids are widely used by specialized visitors, like the ones used in [IntegrationScheme](./../system-resolution/integration-scheme/).
 
 ``` cpp
 typedef TMultiVecId<V_COORD, V_READ>  ConstMultiVecCoordId;
@@ -132,7 +132,7 @@ typedef TMultiVecId<V_DERIV, V_WRITE>      MultiVecDerivId;
 ```
 
 
-For simplicity, standard state vectors are represented using constant identificators:
+For simplicity, standard state vectors are represented using constant identifiers:
 
 ``` cpp
 template

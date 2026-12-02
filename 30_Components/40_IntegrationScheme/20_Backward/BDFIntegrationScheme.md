@@ -10,16 +10,16 @@ The method relies on [Backward Differentiation Formula](https://en.wikipedia.org
 To integrate the ODE in time, it uses information from the previous time steps to compute the next step.
 It establishes a linear combination of the unknown states, the previous states and the values of the ODE function when applied on those states.
 
-It the specific case of BDF, the coefficients of the linear combination come from the approximation of the function by a Lagrange interpolation polynomial.
+In the specific case of BDF, the coefficients of the linear combination come from the approximation of the function by a Lagrange interpolation polynomial.
 The order of the BDF is the number of previous time steps required to approximate the interpolation polynomial.
 The first-order BDF requires a single time step in the past to compute the next.
-It corresponds to the [backward Euler method](EulerImplicitSolver.md).
+It corresponds to the [backward Euler method](../eulerimplicitintegrationscheme/).
 The coefficients are unique for a given order, but can be influenced by a change of time step size.
 The SOFA component supports any order, and any change of time step size.
 
-In the following we are going to present the generic linear multistep method equations from which BFD derives. It has to be noted that we made the choice to only apply the linear multi step method to the position integration, not on the velocity. Using it to both decreases the stability margin of the integration scheme, leading to big instabilities in the scenes. 
+In the following we are going to present the generic linear multistep method equations from which BDF derives. It has to be noted that we made the choice to only apply the linear multistep method to the position integration, not on the velocity. Using it to both decreases the stability margin of the integration scheme, leading to big instabilities in the scenes. 
 
-The LinearMultistepIntegrationScheme inherits from VelocityBaseIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
+The LinearMultistepIntegrationScheme inherits from VelocityBasedIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
 
 $$
 \begin{aligned}
@@ -32,7 +32,7 @@ with $n$ the order of the integration scheme
 
 #### API specialization
 
-As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specilization consist in implementing 4 methods that requires the knowledge of four terms/expressions. for Euler implicit they are the following : 
+As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specialization consists in implementing 4 methods that require the knowledge of four terms/expressions. for BDF they are the following : 
 $$
 \begin{aligned}
 &\tilde{g}_{\boldsymbol{x}}^{(t,h)} \equiv g_{\boldsymbol{x}}^{(t,h)} \\
@@ -48,14 +48,14 @@ $$
 
 #### BDF implementation
 
-The generic implementation of LinearMultistepIntegrationScheme requires to overide only one virtual funciton being :
+The generic implementation of LinearMultistepIntegrationScheme requires to override only one virtual function being :
 
 ```cpp
-// Method that will compute the $\alpha$ and $\beta factors$
+// Method that will compute the $\alpha$ and $\beta$ factors
 virtual void computeFactors() = 0;
 ```
 
-The the implementation of BDFIntegrationScheme only computes those terms using the previously cited Lagrange polynomial interpolation. 
+The implementation of BDFIntegrationScheme only computes those terms using the previously cited Lagrange polynomial interpolation. 
 
 
 -----  

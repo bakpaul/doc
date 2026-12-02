@@ -3,11 +3,11 @@ TrapezoidalIntegrationScheme
 
 This component belongs to the category of [integration schemes](../../../../simulation-principles/system-resolution/integration-scheme/). This scheme builds the system following an implicit scheme: forces are considered based on the state information at the next time step $x(t+dt)$, unknown at the current time step.
 
-This scheme is a less dissipative variation of the [EulerImplicitIntegrationScheme](../euleremplicitentegrationecheme). The [trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule) is applied to the position update (integrating the velocity over the time step), while the velocity update remains implicit Euler.  
+This scheme is a less dissipative variation of the [EulerImplicitIntegrationScheme](../eulerimplicitintegrationscheme/). The [trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule) is applied to the position update (integrating the velocity over the time step), while the velocity update remains implicit Euler.  
 
 It is recommended to read the theoretical part of the [integration schemes](../../../../simulation-principles/system-resolution/integration-scheme/) page to understand the following. 
 
-The TrapezoidalIntegrationScheme inherits from VelocityBaseIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
+The TrapezoidalIntegrationScheme inherits from VelocityBasedIntegrationScheme because its integration scheme in velocity is invertible. Its equations are the following : 
 
 $$
 \begin{aligned}
@@ -19,7 +19,7 @@ $$
 
 #### API specialization
 
-As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specilization consist in implementing 4 methods that requires the knowledge of four terms/expressions. For the Trapezoidal rule they are the following : 
+As explained in the [IntegrationScheme](../../../../simulation-principles/system-resolution/integration-scheme/) documentation, the specialization consists in implementing 4 methods that require the knowledge of four terms/expressions. For the Trapezoidal rule they are the following : 
 $$
 \begin{aligned}
 &\tilde{g}_{\boldsymbol{x}}^{(t,h)} \equiv g_{\boldsymbol{x}}^{(t,h)} \\
@@ -27,7 +27,7 @@ $$
 \end{aligned}
 \qquad \qquad \qquad 
 \begin{aligned}
-\frac{\mathrm{d} \tilde{g}_{\boldsymbol{x}}^{(t,h)}}{\mathrm{d} \boldsymbol{v}} = h/2 
+&\frac{\mathrm{d} \tilde{g}_{\boldsymbol{x}}^{(t,h)}}{\mathrm{d} \boldsymbol{v}} = h/2 \\
 &\frac{\mathrm{d} g_{\boldsymbol{v}}^{(t,h)-1}}{\mathrm{d} \boldsymbol{v}} = \frac{1}{h}
 \end{aligned}
 $$

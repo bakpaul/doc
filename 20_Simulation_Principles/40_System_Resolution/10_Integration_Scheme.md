@@ -41,11 +41,9 @@ $$
 
 Explicit schemes are usually known as being fast to solve (since the created linear system is lighter) but they require very small time steps, unless they may undergo stability issues. They are known to efficiently solve non-stiff problems.
 
-Explicit integration scheme in SOFA:
+Explicit integration schemes in SOFA:
 
 - [EulerExplicitIntegrationScheme](../../../components/integrationscheme/forward/eulerexplicitintegrationscheme/)
-- [CentralDifferenceIntegrationScheme](../../../components/integrationscheme/forward/centraldifferenceintegrationscheme/)
-- [RungeKutta2IntegrationScheme](../../../components/integrationscheme/forward/rungekutta2integrationscheme/)
 
 
 ### Implicit scheme
@@ -64,7 +62,7 @@ $$
 
 Implicit schemes are known as being slower to solve (the outcoming linear system is more complex) but they are way more stable than explicit schemes. Stiff differential equations require the use of implicit schemes.
 
-Implicit integration scheme in SOFA:
+Implicit integration schemes in SOFA:
 
 - [EulerImplicitIntegrationScheme](../../../components/integrationscheme/backward/eulerimplicitintegrationscheme/)
 - [NewmarkImplicitIntegrationScheme](../../../components/integrationscheme/backward/newmarkimplicitintegrationscheme/)
@@ -74,14 +72,14 @@ Implicit integration scheme in SOFA:
 Solving for non-linearities
 ----------------
 
-As it has been seen, integrating through time boils down to building and solving a series of linear system. What is hidden behind this is that the mechanics needs to be linearized to be summarized in a linear system. While it has no effect for linear elasticity, it can result in pretty bad dynamics in the case of hyperelasticity. 
+As it has been seen, integrating through time boils down to building and solving a series of linear systems. What is hidden behind this is that the mechanics needs to be linearized to be summarized in a linear system. While it has no effect for linear elasticity, it can result in pretty bad dynamics in the case of hyperelasticity. 
 
 For explicit integration scheme, there is no strategy other than reducing the timestep to try to improve such non-linearities. But, because of the nature of implicit integration scheme, one can take advantage of using a non-linear solver to compute the integration in order to better take into account the non-linearities.
 
 The current design of implicit integration scheme is based on this finding to enable the use of Newton-Raphson solver at the level of the simulation to compute dynamics. But to present it let's first dive into what it takes to use a Newton-Raphson solver : we need to express the time step as a root-finding problem. 
 
 > **Note :**\
-> Currently, SOFA doesn't propose any Newton-Raphson algorithm able to solve for non-linear mechanics. It is an ongoing work that'll be release soon. But the refactoring of the ODE solver has been made in order to enable such new solver to be implemented. It is thus important to explain the design choices at the light of future development. 
+> Currently, SOFA doesn't propose any Newton-Raphson algorithm able to solve for non-linear mechanics. It is an ongoing work that'll be released soon. But the refactoring of the ODE solver has been made in order to enable such new solver to be implemented. It is thus important to explain the design choices in light of future development. 
 
 ### 1) From the equations of dynamics to root finding problem
 
@@ -93,7 +91,7 @@ $$
 $$
 With $\boldsymbol{a}$ the acceleration, $\boldsymbol{M}$ the mass matrix and $\mathcal{F}(\boldsymbol{x},\boldsymbol{v})$ being a non linear function of the position ($\boldsymbol{x}$) and velocity ($\boldsymbol{v}$).
 
-Now let's consider that we have the solution to this equation at a time $t$. This means having the tensor $\boldsymbol{X}_t = (\boldsymbol{x}_t, \boldsymbol{v}_t, \boldsymbol{a}_t)$ that satisfy @eq:eq-dyn. In order to integrate the unknown along time and know their value at a future timestamp $t + h$ (where $h$ is the time step $dt$), we need to introduce a relationship between the three unknown. Indeed, with only one equation but three unknown (position, velocity and acceleration), we need to introduce more equations to get a solvable system. This set of new equations is exactly the _integration scheme_ and can be defined as the following functions.
+Now let's consider that we have the solution to this equation at a time $t$. This means having the tensor $\boldsymbol{X}_t = (\boldsymbol{x}_t, \boldsymbol{v}_t, \boldsymbol{a}_t)$ that satisfies (1.1). In order to integrate the unknown along time and know their value at a future timestamp $t + h$ (where $h$ is the time step $dt$), we need to introduce a relationship between the three unknowns. Indeed, with only one equation but three unknowns (position, velocity and acceleration), we need to introduce more equations to get a solvable system. This set of new equations is exactly the _integration scheme_ and can be defined as the following functions.
 
 $$
 
@@ -117,9 +115,9 @@ $$
 With the unknown $\boldsymbol{X}_{t+h} = (\boldsymbol{x}_{t+h}, \boldsymbol{v}_{t+h}, \boldsymbol{a}_{t+h})$.
 
 #### 1.1) General form
-Let define a function $\mathcal{G}_{t} (\boldsymbol{X}_{t+h} = (\boldsymbol{x}_{t+h}, \boldsymbol{v}_{t+h}, \boldsymbol{a}_{t+h}))$ such as its root is the solution of the set of equation (1.3):
+Let us define a function $\mathcal{G}_{t} (\boldsymbol{X}_{t+h} = (\boldsymbol{x}_{t+h}, \boldsymbol{v}_{t+h}, \boldsymbol{a}_{t+h}))$ such that its root is the solution of the set of equation (1.3):
 $$
-\mathcal{G}_{t}(\boldsymbol{X} = (\boldsymbol{x}, \boldsymbol{v}, \boldsymbol{a}))) =
+\mathcal{G}_{t}(\boldsymbol{X} = (\boldsymbol{x}, \boldsymbol{v}, \boldsymbol{a})) =
 \begin{cases}
 \boldsymbol{M}\boldsymbol{a} - \mathcal{F}(\boldsymbol{x},\boldsymbol{v}) - \boldsymbol{F_{\text{ext}}} \\
 \boldsymbol{x} - g_{\boldsymbol{x}}^{(t,h)}(\boldsymbol{v}, \boldsymbol{a}) \\
@@ -139,7 +137,7 @@ $$
 \tag{1.5}
 $$
 With $\tilde{g}_{\boldsymbol{x}}^{(t,h)}(\boldsymbol{v}_{t+h}) = g_{\boldsymbol{x}}^{(t,h)}(\boldsymbol{v}_{t+h}, g_v^{(t,h)-1}(\boldsymbol{v}_{t+h}))$. We will use this simplified form for the following equations. 
-Let define a function $\mathcal{G}_{t} (\tilde{\boldsymbol{X}}_{t+h} = (\boldsymbol{x}_{t+h}, \boldsymbol{v}_{t+h}))$ such as its root is still the solution of (1.3):
+Let us define a function $\mathcal{G}_{t} (\tilde{\boldsymbol{X}}_{t+h} = (\boldsymbol{x}_{t+h}, \boldsymbol{v}_{t+h}))$ such that its root is still the solution of (1.3):
 $$
 \mathcal{G}_{t}(\tilde{\boldsymbol{X}} = (\boldsymbol{x}, \boldsymbol{v})) =
 \begin{cases}
@@ -223,7 +221,7 @@ $$
 \end{cases}
 $$
 
-We are going to inverse this linear system by bloc by injecting the last equation into the second one. This is done by first inverting the last equation with respect to $\mathrm{d}\boldsymbol{X}^{(i)}_{\boldsymbol{v}}$.
+We are going to invert this linear system by block by injecting the last equation into the second one. This is done by first inverting the last equation with respect to $\mathrm{d}\boldsymbol{X}^{(i)}_{\boldsymbol{v}}$.
 $$
 \mathrm{d}\boldsymbol{X}^{(i)}_{\boldsymbol{v}} = \left.\frac{\mathrm{d} g_{\boldsymbol{v}}^{(t,h)}}{\mathrm{d} \boldsymbol{a}}\right|_{\boldsymbol{X}^{(i)}} \mathrm{d}\boldsymbol{X}^{(i)}_{\boldsymbol{a}} - \mathcal{G}_{t}(\boldsymbol{X}^{(i)})_2
 $$
@@ -237,7 +235,7 @@ $$
 $$
 
 
-Let define the following coefficients
+Let us define the following coefficients
 $$
 \begin{aligned}
 \text{DG}^{(i)}_{\boldsymbol{v}} &= \left.\frac{\mathrm{d} g_{\boldsymbol{v}}^{(t,h)}}{\mathrm{d} \boldsymbol{a}}\right|_{\boldsymbol{X}^{(i)}} \\
@@ -294,7 +292,7 @@ $$
 \boldsymbol{B}^{(i)} = \left.\frac{\partial \mathcal{F}}{\partial \boldsymbol{v}}\right|_{\tilde{\boldsymbol{X}}^{(i)}}
 \end{cases}
 $$
-This linear system by bloc can be solved using a Shur complement method. Here we have a special case where all blocks are squared. So we can do a development using the bottom left block:
+This linear system by block can be solved using a Schur complement method. Here we have a special case where all blocks are square. So we can do a development using the bottom left block:
 $$
 \mathrm{d}\tilde{\boldsymbol{X}}^{(i)}_{\boldsymbol{x}} = \left.\frac{\mathrm{d} \tilde{g}_{\boldsymbol{x}}^{(t,h)}}{\mathrm{d} \boldsymbol{v}}\right|_{\tilde{\boldsymbol{X}}^{(i)}} \cdot \mathrm{d}\tilde{\boldsymbol{X}}^{(i)}_{\boldsymbol{v}} - \mathcal{G}_{t}(\tilde{\boldsymbol{X}}^{(i)})_1
 $$
@@ -321,16 +319,16 @@ The SOFA implementation
 ----------------
 
 ### Design choices
-In the light of the presented Newton-Raphson algorithm and the associated equations, the design for implicit intergation scheme is now clearer. It needs an API that enables the computation of such iterative algorithm, meaning that we need to be able compute the right-hand-side of the linearized equation independently from the left-hand-side, and also update the solution independently. This choice has lead to the following API interface:
+In light of the presented Newton-Raphson algorithm and the associated equations, the design for implicit integration scheme is now clearer. It needs an API that enables the computation of such iterative algorithm, meaning that we need to be able to compute the right-hand-side of the linearized equation independently from the left-hand-side, and also update the solution independently. This choice has led to the following API interface:
 
 #### ImplicitIntegrationScheme
-This base class inherits directly from the class `BaseIntegrationScheme` and proposes the virtual API taht'll be implemented by the different implicit integrations chemes. Here is the list of thoses methods :
+This base class inherits directly from the class `BaseIntegrationScheme` and proposes the virtual API that'll be implemented by the different implicit integration schemes. Here is the list of those methods :
 
 ```cpp
     //This method purpose is to enable the integration scheme to prepare internal state before beginning the solving step. (Not pure virtual)
     virtual void doSetupIntegrationStep(...) {}
 
-    // Compute the system matrix. The boolean i shere to avoid computin zero-valued vectors after the first iteration (i.e. such as the integration scheme error which is always null after one iteration)
+    // Compute the system matrix. The boolean is here to avoid computing zero-valued vectors after the first iteration (i.e. such as the integration scheme error which is always null after one iteration)
     virtual void computeLHS(bool firstIteration = false) = 0;
 
     // compute the current RHS.
@@ -345,7 +343,7 @@ This base class inherits directly from the class `BaseIntegrationScheme` and pro
     // Use the computed unknown to update state accordingly. The alpha parameter is here to implement line search
     virtual void updateStatesFromLinearSolution(SReal alpha, bool firstIteration = false) = 0;
 
-    //This method is called after the integration step is completed. (Not pure virutal)
+    //This method is called after the integration step is completed. (Not pure virtual)
     virtual void finalizeIntegrationStep() {}
 
     // This method comes form the BaseIntegrationScheme API, it is a monolithic step integration.
@@ -359,17 +357,17 @@ This base class inherits directly from the class `BaseIntegrationScheme` and pro
     // In the case of acceleration-based integration scheme, we can see in (2.3) that this should return $DG_x$
     virtual SReal getPositionIntegrationFactor() const = 0;
 
-    // This method returns the order of the integration scheme in term of number of past timestep needed to compute the next timestep. For instance, if $p_{t+dt} = f(v_{t+dt}, ... , v_{t-k*dt}$, then the order is k+1
+    // This method returns the order of the integration scheme in term of number of past timestep needed to compute the next timestep. For instance, if $p_{t+dt} = f(v_{t+dt}, ... , v_{t-k*dt})$, then the order is k+1
     virtual sofa::Size getIntegrationSchemeTimeOrder() const = 0;
 
     // Rayleigh damping coefficient related to stiffness > 0
-    Data<SReal> d_rayleighStiffness; /
+    Data<SReal> d_rayleighStiffness;
     // Rayleigh damping coefficient related to mass > 0
     Data<SReal> d_rayleighMass; 
 ```
 
 
-For the two famillies a lot of this API can be implemented agnostically from the integration s cheme expression. Knowing the integration scheme expression is finally only required to compute the residual vector, and some factors of the LHS or RHS computation. Knowing this, we have proposed two specialization of this class, proposing new simplier API entries for both acceleration and velocity based integration scheme.
+For the two families a lot of this API can be implemented agnostically from the integration scheme expression. Knowing the integration scheme expression is finally only required to compute the residual vector, and some factors of the LHS or RHS computation. Knowing this, we have proposed two specialization of this class, proposing new simpler API entries for both acceleration and velocity based integration scheme.
 
 
 
@@ -379,7 +377,7 @@ For the two famillies a lot of this API can be implemented agnostically from the
 > When Rayleigh damping is used, the damping matrix becomes the sum of the physical and the numerical (Rayleigh) damping: $\mathbf{B} = \mathbf{B}_{\text{phys}} - \mathbf{M} \cdot r_M+ \mathbf{K} \cdot r_K$ where $\mathbf{B}_{\text{phys}}$ is the physical damping matrix, $\mathbf{M}$ is the mass matrix and $\mathbf{K}$ is the stiffness matrix.
 > The negative sign in front of $\mathbf{M}$, a positive matrix, represents the fact that viscosity opposes motion. Elasticity also opposes it, however $\mathbf{K}$ is a negative matrix. This formula therefore provides two positive coefficients $r_K$ and $r_M$.
 > 
-> You can see the use of Rayleigh mass and stiffness dampings in the `integrate()` function of the _EulerImplicit_ class (see EulerImplicitSolver.cpp).
+> You can see the use of Rayleigh mass and stiffness dampings in the `integrate()` function of the _EulerImplicit_ class (see EulerImplicitIntegrationScheme.cpp).
 
 
 #### AccelerationBasedIntegrationScheme
@@ -405,14 +403,14 @@ virtual SReal getPositionUpdateDerivedFromVelocity() const = 0;
 // To build the $DG_x$ and $DG_v$ factor (see equation above)
 virtual SReal getVelocityUpdateDerivedFromAcceleration() const = 0;
 
-// This method compute the error in term of position update given the current state, or $G_t(X)_1$
+// This method computes the error in term of position update given the current state, or $G_t(X)_1$
 virtual void computeCurrentPositionIntegrationError(...) = 0;
 
-// This method compute the error in term of velocity update given the current state, or $G_t(X)_2$
+// This method computes the error in term of velocity update given the current state, or $G_t(X)_2$
 virtual void computeCurrentVelocityIntegrationError(...) = 0;
 ```
 
-The tree first method returning only scalar values, they are the most traightforward method to implement. The two last have to deal with advanced concept of SOFA such as mechanical operation on `VecId`. For an example on how to implement this, see the Newmak implementation [here](https://github.com/sofa-framework/sofa/blob/master/Sofa/Component/IntegrationScheme/Backward/src/sofa/component/integrationscheme/backward/NewmarkIntegrationScheme.cpp).
+The three first methods returning only scalar values, they are the most straightforward method to implement. The two last have to deal with advanced concept of SOFA such as mechanical operation on `VecId`. For an example on how to implement this, see the Newmark implementation [here](https://github.com/sofa-framework/sofa/blob/master/Sofa/Component/IntegrationScheme/Backward/src/sofa/component/integrationscheme/backward/NewmarkIntegrationScheme.cpp).
 
 
 #### VelocityBasedIntegrationScheme
@@ -423,7 +421,7 @@ For velocity-based integration scheme, the only parts that are integration depen
 - $g_{\boldsymbol{v}}^{(t,h)-1}$
 - $\left.\frac{\mathrm{d} \tilde{g}_{\boldsymbol{x}}^{(t,h)}}{\mathrm{d} \boldsymbol{v}}\right|_{\tilde{\boldsymbol{X}}^{(i)}}$
 - $\left.\frac{\mathrm{d} g_{\boldsymbol{v}}^{(t,h)-1}}{\mathrm{d} \boldsymbol{v}}\right|_{\tilde{\boldsymbol{X}}^{(i)}}$
-- $\mathcal{G}_{t}(\boldsymbol{X}^{(i)})_1$
+- $\mathcal{G}_{t}(\tilde{\boldsymbol{X}}^{(i)})_1$
 
 This enable to completely fulfill the `ImplicitIntegrationScheme` API in this new class by adding new light methods that will need to be specialized for every integration scheme :
 
@@ -432,35 +430,35 @@ This enable to completely fulfill the `ImplicitIntegrationScheme` API in this ne
 // To update the state
 virtual SReal getPositionUpdateDerivedFromVelocity() const = 0;
 
-// This method returns a scalar which is the value of the derivative of the position integration scheme with respect to the velocity.
+// This method returns a scalar which is the value of the derivative of the inverse velocity integration scheme with respect to the velocity.
 // To build the RHS
 virtual SReal getInverseVelocityUpdateDerivedFromVelocity() const = 0;
 
-//This method compute the error in term of position update, or $G_t(X)_1$
+//This method computes the error in term of position update, or $G_t(X)_1$
 virtual void computeCurrentPositionIntegrationError(...) = 0;
 
 //This method compute the acceleration given the current velocity, or $g_v^{(t,h)-1}$
 virtual void computeAccelerationFromVelocity(...) = 0;
 ```
-Again, the two first method returning only scalar values, they are the most traightforward method to implement. The two last have to deal with advanced concept of SOFA such as mechanical operation on `VecId`. For an example on how to implement this, see the Euler implicit implementation [here](https://github.com/sofa-framework/sofa/blob/master/Sofa/Component/IntegrationScheme/Backward/src/sofa/component/integrationscheme/backward/EulerImplicitIntegrationScheme.cpp).
+Again, the two first methods returning only scalar values, they are the most straightforward method to implement. The two last have to deal with advanced concept of SOFA such as mechanical operation on `VecId`. For an example on how to implement this, see the Euler implicit implementation [here](https://github.com/sofa-framework/sofa/blob/master/Sofa/Component/IntegrationScheme/Backward/src/sofa/component/integrationscheme/backward/EulerImplicitIntegrationScheme.cpp).
 
 > **Note :**\
-> The velocity-base integration schemes offer a possibility to reduce the integration to a _first order_ integration, meaning the velocity is considered as null at the begining of each time step. This feature can help for quasi-static simulation or simulations where the objects dynamic is by nature subject to numerical noise such as very lightwheight objects. \
+> The velocity-based integration schemes offer a possibility to reduce the integration to a _first order_ integration, meaning the velocity is considered as null at the beginning of each time step. This feature can help for quasi-static simulation or simulations where the objects dynamic is by nature subject to numerical noise such as very lightweight objects. \
 > This feature can be activated using the data `firstOrder=True`
 
 #### Special case : StaticEquilibriumIntegrationScheme
 
-The Static equilibrium integration scheme is a special case as it is not a real integration scheme becaus eit does not advance time linearly. 
+The Static equilibrium integration scheme is a special case as it is not a real integration scheme because it does not advance time linearly. 
 
 For more details see its dedicated [documentation page](../../../components/integrationscheme/backward/staticequilibriumintegrationscheme/)
 
 #### Some API details
 
-For all integration scheme, as we have seen in the dynamic equations, the right-hand-side and the left-hand-side are composed of contirbutions coming from the mass and external and internal forces. This means that for building those terms, the intergation schemes will need to access the ForceFields and the Mass objects to either accumulate their _explicit_ part in the right-hand-side or their _implicit_ part in the left-hand-side.
+For all integration scheme, as we have seen in the dynamic equations, the right-hand-side and the left-hand-side are composed of contributions coming from the mass and external and internal forces. This means that for building those terms, the integration schemes will need to access the ForceFields and the Mass objects to either accumulate their _explicit_ part in the right-hand-side or their _implicit_ part in the left-hand-side.
 
 This is performed using a mechanism of visitors that will iterate through the scene graph and call API method of those component so that they can add their contributions. For instance : 
 - `addForce` method of forcefield will contribute to the right-hand-side
 - `buildStiffnessMatrix` method of forcefield will build its implicit part, contributing to the left-hand-side
 - `addMDx` in mass object will be used to add the gravity term in the right-hand-side
 
-This list is not exhausitve, please refer to the [Forcefield](../../multi-model-representation/forcefield/) and [Mass](../../multi-model-representation/mass/) documentation pages.
+This list is not exhaustive, please refer to the [Forcefield](../../multi-model-representation/forcefield/) and [Mass](../../multi-model-representation/mass/) documentation pages.
